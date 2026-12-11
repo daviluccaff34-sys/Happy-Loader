@@ -8,19 +8,29 @@ O Happy-Loader não usa Geode como dependência nem como base.
 
 - **Happy-Loader Core:** núcleo nativo responsável pelo ciclo de vida dos mods.
 - **Happy-Loader App:** aplicativo Android para instalar, ativar e configurar mods.
-- **Happy Mods:** formato e catálogo de pacotes.
+- **Happy Mods:** formato e catálogo de pacotes `.happy`.
 - **Happy SDK:** ferramentas e API para quem desenvolve mods.
 
-## Etapa 1 — Core (em desenvolvimento)
+## Etapa 1 — Core (fundação inicial)
 
-Esta primeira etapa estabelece a biblioteca C++ e o registro de metadados dos mods. Ela ainda **não injeta código no Geometry Dash nem carrega módulos executáveis**. O mecanismo de integração com o jogo será desenvolvido separadamente, depois de definir e validar a abordagem técnica para cada versão.
+A primeira etapa estabelece a biblioteca C++17 e o registro de metadados dos mods. Ela ainda **não injeta código no Geometry Dash nem carrega módulos executáveis**. A integração com o jogo será desenvolvida separadamente, depois de definir e validar a abordagem técnica para cada versão.
 
-### Requisitos
+## Etapa 2 — Happy Mod Format
+
+O formato `.happy` versão 1 está especificado em [docs/HAPPY_FORMAT.md](docs/HAPPY_FORMAT.md).
+
+- Um arquivo `.happy` é um pacote ZIP.
+- O pacote contém `manifest.json` na raiz.
+- O manifesto identifica o mod, versões do jogo, plataforma, arquitetura e caminho da biblioteca compilada.
+- A primeira arquitetura Android definida é ARM64 (`arm64-v8a`).
+- Exemplo de manifesto: [examples/minimal/manifest.json](examples/minimal/manifest.json).
+
+A especificação define o pacote e suas regras de validação; ainda não existe um empacotador ou leitor ZIP implementado no Core.
+
+## Requisitos atuais para compilar o Core
 
 - CMake 3.16 ou superior
 - Compilador C++ com suporte a C++17
-
-### Compilar e executar os testes
 
 ```sh
 cmake -S . -B build
@@ -35,6 +45,8 @@ core/
   include/happy/core/   # API pública do Core
   src/                  # Implementação
 tests/                  # Testes automatizados
+docs/                   # Especificações
+examples/               # Exemplos de pacotes
 ```
 
 ## Estado
@@ -42,7 +54,10 @@ tests/                  # Testes automatizados
 - [x] Estrutura inicial do Core em C++17
 - [x] Registro e consulta de metadados de mods
 - [x] Testes básicos do registro
-- [ ] Formato oficial de pacote
+- [x] Especificação do formato .happy v1
+- [x] Manifesto de exemplo
+- [ ] Leitor e validador de pacotes .happy
+- [ ] Empacotador de mods
 - [ ] API/SDK para mods
 - [ ] Integração nativa com o Geometry Dash Android
 
