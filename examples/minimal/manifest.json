@@ -1,0 +1,14 @@
+{
+  "format_version": 1,
+  "id": "example.hello",
+  "name": "Example Hello Mod",
+  "version": "1.0.0",
+  "author": "Happy-Loader Example",
+  "description": "A minimal example package manifest.",
+  "game_versions": ["2.209", "2.2091"],
+  "platform": "android",
+  "architectures": ["arm64-v8a"],
+  "library": "binaries/android/arm64-v8a/libexamplemod.so",
+  "dependencies": [],
+  "assets": "assets"
+}
