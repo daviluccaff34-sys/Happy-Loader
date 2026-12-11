@@ -144,6 +144,11 @@ bool open_happy_package(
 
         const std::string path(stat.m_filename);
         if (stat.m_is_directory) continue;
+        if (stat.m_is_encrypted || !stat.m_is_supported) {
+            fail(error, "Package contains an encrypted or unsupported ZIP entry.");
+            ok = false;
+            break;
+        }
         if (!safe_archive_path(path)) {
             fail(error, "Package contains an unsafe file path.");
             ok = false;
