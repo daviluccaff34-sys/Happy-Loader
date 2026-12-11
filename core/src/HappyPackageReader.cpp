@@ -3,9 +3,8 @@
 #include <miniz.h>
 #include <nlohmann/json.hpp>
 
-#include <limits>
-#include <memory>
-#include <string_view>
+#include <exception>
+#include <utility>
 #include <utility>
 
 namespace happy {
@@ -74,7 +73,12 @@ bool parse_manifest(const std::string& text, HappyManifest& manifest,
         fail(error, "format_version must be an integer.");
         return false;
     }
-    manifest.format_version = format->get<int>();
+    try {
+        manifest.format_version = format->get<int>();
+    } catch (const std::exception&) {
+        fail(error, "format_version is outside the supported integer range.");
+        return false;
+    }
 
     if (!read_string(json, "id", manifest.id, true, error) ||
         !read_string(json, "name", manifest.name, true, error) ||
