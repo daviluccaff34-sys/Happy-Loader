@@ -80,3 +80,22 @@ Exemplo: `sdk/examples/hello_mod`. Guia: [docs/HAPPY_SDK.md](docs/HAPPY_SDK.md).
 O exemplo exige Android NDK, CMake e ABI `arm64-v8a`. Depois de compilar, o empacotador da Etapa 5 gera o pacote `.happy`.
 
 **Estado:** interface e exemplo adicionados. O runtime atual ainda não carrega nem executa bibliotecas de mods; a integração real e os testes com Geometry Dash ainda não foram feitos.
+
+## Etapa 7 — Happy Runtime e sistema obrigatório de eventos
+
+O Core agora inclui `HappyRuntime` para registrar mods e controlar seus estados em memória, além de `HappyEventBus`, o barramento obrigatório de eventos.
+
+Eventos nativos:
+- `mod.registered` — payload: ID do mod.
+- `mod.enabled` — payload: ID do mod.
+- `mod.disabled` — payload: ID do mod.
+
+O barramento permite assinar, cancelar assinatura e emitir eventos. Um listener com erro não impede os demais listeners de receberem o evento. Guia: [docs/HAPPY_RUNTIME.md](docs/HAPPY_RUNTIME.md).
+
+**Limite desta etapa:** ativar um mod altera apenas o estado mantido pelo Core. Ainda não extrai pacotes, carrega bibliotecas `.so`, executa código de mods nem se integra ao Geometry Dash. O barramento C++ ainda não está exposto no ABI C do SDK.
+
+## Planejamento Android futuro
+
+- [ ] Criar o aplicativo Android do Happy-Loader.
+- [ ] Criar `GeometryDashActivity.kt` na etapa do APK, como componente de integração com a atividade/tela do Geometry Dash.
+- [ ] Integrar o app Android ao Core e ao sistema de eventos.
