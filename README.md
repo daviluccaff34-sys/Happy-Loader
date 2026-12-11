@@ -49,14 +49,14 @@ docs/                   # Especificações
 examples/               # Exemplos de pacotes
 ```
 
-## Estado
+## Etapa 3 — Validação do manifesto (base do leitor)\n\nO Core agora possui `HappyManifest` e `validate_manifest()`. A função valida a versão do formato, ID, campos obrigatórios, plataforma, arquitetura ARM64, versão exata do jogo, caminho seguro da biblioteca, presença da biblioteca na lista de arquivos e IDs das dependências. Ela recebe o manifesto já convertido para a estrutura C++ e a lista de caminhos encontrados no pacote. **Ainda não abre o ZIP nem interpreta `manifest.json` diretamente**; essa parte será implementada em seguida.\n\nOs testes da validação foram adicionados ao CMake, mas ainda precisam ser executados.\n\n## Estado
 
 - [x] Estrutura inicial do Core em C++17
 - [x] Registro e consulta de metadados de mods
 - [x] Testes básicos do registro
 - [x] Especificação do formato .happy v1
 - [x] Manifesto de exemplo
-- [ ] Leitor e validador de pacotes .happy
+- [x] Validador C++ dos campos do manifesto e dos caminhos declarados (recebe dados já decodificados)\n- [ ] Leitor ZIP e decodificador JSON para abrir arquivos .happy diretamente
 - [ ] Empacotador de mods
 - [ ] API/SDK para mods
 - [ ] Integração nativa com o Geometry Dash Android
