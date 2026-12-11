@@ -27,6 +27,14 @@ O formato `.happy` versão 1 está especificado em [docs/HAPPY_FORMAT.md](docs/H
 
 A especificação define o pacote e suas regras de validação; ainda não existe um empacotador ou leitor ZIP implementado no Core.
 
+## Etapa 3 — Validação do manifesto
+
+O Core agora possui `HappyManifest` e `validate_manifest()`. A função valida a versão do formato, ID, campos obrigatórios, plataforma, arquitetura ARM64, versão exata do jogo, caminho seguro da biblioteca, presença da biblioteca na lista de arquivos e IDs das dependências.
+
+Ela recebe o manifesto já convertido para a estrutura C++ e a lista de caminhos encontrados no pacote. **Ainda não abre o ZIP nem interpreta `manifest.json` diretamente**; essa parte será implementada em seguida.
+
+Os testes da validação foram adicionados ao CMake, mas ainda precisam ser executados.
+
 ## Requisitos atuais para compilar o Core
 
 - CMake 3.16 ou superior
@@ -49,14 +57,15 @@ docs/                   # Especificações
 examples/               # Exemplos de pacotes
 ```
 
-## Etapa 3 — Validação do manifesto (base do leitor)\n\nO Core agora possui `HappyManifest` e `validate_manifest()`. A função valida a versão do formato, ID, campos obrigatórios, plataforma, arquitetura ARM64, versão exata do jogo, caminho seguro da biblioteca, presença da biblioteca na lista de arquivos e IDs das dependências. Ela recebe o manifesto já convertido para a estrutura C++ e a lista de caminhos encontrados no pacote. **Ainda não abre o ZIP nem interpreta `manifest.json` diretamente**; essa parte será implementada em seguida.\n\nOs testes da validação foram adicionados ao CMake, mas ainda precisam ser executados.\n\n## Estado
+## Estado
 
 - [x] Estrutura inicial do Core em C++17
 - [x] Registro e consulta de metadados de mods
 - [x] Testes básicos do registro
 - [x] Especificação do formato .happy v1
 - [x] Manifesto de exemplo
-- [x] Validador C++ dos campos do manifesto e dos caminhos declarados (recebe dados já decodificados)\n- [ ] Leitor ZIP e decodificador JSON para abrir arquivos .happy diretamente
+- [x] Validador C++ dos campos do manifesto e dos caminhos declarados (recebe dados já decodificados)
+- [ ] Leitor ZIP e decodificador JSON para abrir arquivos .happy diretamente
 - [ ] Empacotador de mods
 - [ ] API/SDK para mods
 - [ ] Integração nativa com o Geometry Dash Android
