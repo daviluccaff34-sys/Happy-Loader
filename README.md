@@ -70,3 +70,13 @@ ctest --test-dir build --output-on-failure
 ## Aviso
 
 O projeto é independente e experimental. Compatibilidade real com o jogo só será declarada após testes específicos em cada versão. Os testes adicionados precisam ser executados em um ambiente de compilação.
+
+## Etapa 6 — Happy SDK
+
+O Happy SDK v1 define uma interface C ABI para mods nativos independentes. O cabeçalho `sdk/include/happy/sdk.h` define os pontos de entrada `happy_mod_init()` e `happy_mod_shutdown()`, além de uma API inicial de log e consulta da versão do jogo.
+
+Exemplo: `sdk/examples/hello_mod`. Guia: [docs/HAPPY_SDK.md](docs/HAPPY_SDK.md).
+
+O exemplo exige Android NDK, CMake e ABI `arm64-v8a`. Depois de compilar, o empacotador da Etapa 5 gera o pacote `.happy`.
+
+**Estado:** interface e exemplo adicionados. O runtime atual ainda não carrega nem executa bibliotecas de mods; a integração real e os testes com Geometry Dash ainda não foram feitos.
