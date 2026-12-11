@@ -8,6 +8,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_library(happy_core
     core/src/ModRegistry.cpp
+    core/src/HappyManifest.cpp
 )
 
 target_include_directories(happy_core
@@ -25,7 +26,12 @@ if(HAPPY_BUILD_TESTS)
     add_executable(happy_core_tests
         tests/registry_tests.cpp
     )
-
     target_link_libraries(happy_core_tests PRIVATE happy_core)
-    add_test(NAME happy_core_tests COMMAND happy_core_tests)
+    add_test(NAME happy_core_registry_tests COMMAND happy_core_tests)
+
+    add_executable(happy_manifest_tests
+        tests/manifest_tests.cpp
+    )
+    target_link_libraries(happy_manifest_tests PRIVATE happy_core)
+    add_test(NAME happy_manifest_tests COMMAND happy_manifest_tests)
 endif()
