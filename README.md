@@ -17,7 +17,7 @@ A fundação C++17 inclui o registro e a consulta de metadados dos mods. Ela ain
 
 ## Etapa 2 — Happy Mod Format
 
-O formato `.happy` v1 é um arquivo ZIP com `manifest.json` na raiz e biblioteca nativa compilada. A primeira arquitetura definida é Android ARM64 (`arm64-v8a`). A especificação completa está em [docs/HAPPY_FORMAT.md](docs/HAPPY_FORMAT.md), com exemplo em [examples/minimal/manifest.json](examples/minimal/manifest.json).
+O formato `.happy` v1 é um arquivo ZIP com `manifest.json` na raiz e biblioteca nativa compilada. A primeira arquitetura definida é Android ARM64 (`arm64-v8a`). A especificação está em [docs/HAPPY_FORMAT.md](docs/HAPPY_FORMAT.md), com exemplo em [examples/minimal/manifest.json](examples/minimal/manifest.json).
 
 ## Etapa 3 — Validação do manifesto
 
@@ -25,36 +25,32 @@ O Core valida campos obrigatórios, ID, versão do formato, plataforma, arquitet
 
 ## Etapa 4 — Leitor de pacotes
 
-A API `open_happy_package()` agora:
-- abre um arquivo `.happy` como ZIP;
-- procura o `manifest.json` na raiz;
-- rejeita caminhos inseguros e manifesto duplicado;
-- limita o manifesto a 1 MiB;
-- interpreta o JSON;
-- verifica a biblioteca declarada e a versão instalada do jogo;
-- devolve os metadados e a lista de arquivos encontrados.
+A API `open_happy_package()` abre o ZIP, lê o manifesto JSON, rejeita caminhos inseguros, entradas criptografadas ou não suportadas e verifica a biblioteca declarada e a versão do jogo. O leitor não extrai nem executa a biblioteca.
 
-O leitor **não extrai arquivos nem executa/carrega a biblioteca**. Isso mantém a leitura separada da futura etapa de instalação e integração com o jogo.
+## Etapa 5 — Happy Packager
 
-## Compilação
+A ferramenta `tools/happy_packager.py` monta um arquivo `.happy` a partir de uma pasta com `manifest.json`, biblioteca compilada e arquivos opcionais.
 
-Requisitos: CMake 3.16+, compilador C++17 e acesso à internet na primeira configuração para baixar miniz e nlohmann/json.
+Requisitos: Python 3.9 ou superior. Não precisa instalar bibliotecas Python extras.
 
-```sh
+~~~sh
+python3 tools/happy_packager.py MyMod -o MyMod.happy
+python3 -m unittest discover -s tests -p 'test_packager.py'
+~~~
+
+O empacotador valida os metadados, exige a biblioteca Android ARM64 indicada no manifesto, rejeita caminhos inseguros e links simbólicos, cria o ZIP e confere sua integridade. Ele **não compila** a biblioteca nativa: o arquivo `.so` precisa ser compilado separadamente.
+
+Guia: [docs/HAPPY_PACKAGER.md](docs/HAPPY_PACKAGER.md).
+
+## Compilação do Core
+
+Requisitos: CMake 3.16+, compilador C++17 e internet na primeira configuração para baixar miniz e nlohmann/json.
+
+~~~sh
 cmake -S . -B build
 cmake --build build
 ctest --test-dir build --output-on-failure
-```
-
-## Estrutura
-
-```text
-core/include/happy/core/   # API pública
-core/src/                  # implementação
-tests/                     # testes automatizados
-docs/                      # especificações
-examples/                  # exemplos de manifesto
-```
+~~~
 
 ## Estado
 
@@ -64,11 +60,13 @@ examples/                  # exemplos de manifesto
 - [x] Validador de manifesto
 - [x] Leitor ZIP + parser JSON de manifesto
 - [x] Teste de leitura de pacote ZIP
-- [ ] Empacotador de mods
+- [x] Ferramenta de empacotamento .happy
+- [x] Testes unitários do empacotador adicionados
+- [ ] Empacotador e leitor testados em Android/Termux
 - [ ] Extração segura para instalação
 - [ ] API/SDK para mods
 - [ ] Integração nativa com Geometry Dash Android
 
 ## Aviso
 
-O projeto é independente e experimental. Compatibilidade real com o jogo só será declarada após testes específicos em cada versão. Os testes adicionados ainda precisam ser executados em um ambiente de compilação.
+O projeto é independente e experimental. Compatibilidade real com o jogo só será declarada após testes específicos em cada versão. Os testes adicionados precisam ser executados em um ambiente de compilação.
