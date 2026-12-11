@@ -30,6 +30,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_library(happy_core
     core/src/ModRegistry.cpp
+    core/src/HappyEventBus.cpp
+    core/src/HappyRuntime.cpp
     core/src/HappyManifest.cpp
     core/src/HappyPackageReader.cpp
 )
@@ -58,4 +60,12 @@ if(HAPPY_BUILD_TESTS)
     add_executable(happy_package_reader_tests tests/package_reader_tests.cpp)
     target_link_libraries(happy_package_reader_tests PRIVATE happy_core miniz)
     add_test(NAME happy_package_reader_tests COMMAND happy_package_reader_tests)
+
+    add_executable(happy_event_bus_tests tests/event_bus_tests.cpp)
+    target_link_libraries(happy_event_bus_tests PRIVATE happy_core)
+    add_test(NAME happy_event_bus_tests COMMAND happy_event_bus_tests)
+
+    add_executable(happy_runtime_tests tests/runtime_tests.cpp)
+    target_link_libraries(happy_runtime_tests PRIVATE happy_core)
+    add_test(NAME happy_runtime_tests COMMAND happy_runtime_tests)
 endif()
