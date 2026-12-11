@@ -54,15 +54,15 @@ A package reader must reject a package when:
 - the library path is absolute, contains traversal segments such as `..`, or does not exist in the archive;
 - the declared game version does not match the installed game version.
 
-The reader must treat all package paths as untrusted. It must reject path traversal and must not extract files outside the mod's own managed directory.
+The reader must treat all package paths as untrusted. It must reject path traversal and must not extract files outside the mod's own managed directory. The current Core reader inspects the ZIP and validates the declared paths without extracting the package contents.
 
-## 5. Compiled library
+## 5. Reader implementation\n\nThe Core reader uses miniz for ZIP access and nlohmann/json for JSON parsing. It currently reads the root manifest (maximum 1 MiB), inventories file paths, checks for unsafe paths, and validates the manifest against the installed game version. It does not extract or load the native library.\n\n## 6. Compiled library
 
 The `library` field points to a compiled Android shared library (`.so`) for the declared architecture. The package format only describes and transports this binary; it does not itself define how the library is linked to or loaded into Geometry Dash.
 
 No mod should be considered compatible merely because its package parses. Runtime/API compatibility will be specified by the Happy SDK in a later stage.
 
-## 6. Example
+## 7. Example
 
 ```json
 {
