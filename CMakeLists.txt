@@ -2,6 +2,28 @@ cmake_minimum_required(VERSION 3.16)
 
 project(HappyLoader VERSION 0.1.0 LANGUAGES CXX)
 
+include(FetchContent)
+
+# Third-party libraries are fetched at configure time.
+set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(BUILD_FUZZERS OFF CACHE BOOL "" FORCE)
+set(BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(INSTALL_PROJECT OFF CACHE BOOL "" FORCE)
+
+FetchContent_Declare(
+    miniz
+    GIT_REPOSITORY https://github.com/richgel999/miniz.git
+    GIT_TAG 3.1.0
+    GIT_SHALLOW TRUE
+)
+FetchContent_Declare(
+    nlohmann_json
+    GIT_REPOSITORY https://github.com/nlohmann/json.git
+    GIT_TAG v3.11.3
+    GIT_SHALLOW TRUE
+)
+FetchContent_MakeAvailable(miniz nlohmann_json)
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -9,6 +31,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_library(happy_core
     core/src/ModRegistry.cpp
     core/src/HappyManifest.cpp
+    core/src/HappyPackageReader.cpp
 )
 
 target_include_directories(happy_core
@@ -17,21 +40,22 @@ target_include_directories(happy_core
 )
 
 target_compile_features(happy_core PUBLIC cxx_std_17)
+target_link_libraries(happy_core PRIVATE miniz nlohmann_json::nlohmann_json)
 
 option(HAPPY_BUILD_TESTS "Build Happy-Loader Core tests" ON)
 
 if(HAPPY_BUILD_TESTS)
     enable_testing()
 
-    add_executable(happy_core_tests
-        tests/registry_tests.cpp
-    )
+    add_executable(happy_core_tests tests/registry_tests.cpp)
     target_link_libraries(happy_core_tests PRIVATE happy_core)
     add_test(NAME happy_core_registry_tests COMMAND happy_core_tests)
 
-    add_executable(happy_manifest_tests
-        tests/manifest_tests.cpp
-    )
+    add_executable(happy_manifest_tests tests/manifest_tests.cpp)
     target_link_libraries(happy_manifest_tests PRIVATE happy_core)
     add_test(NAME happy_manifest_tests COMMAND happy_manifest_tests)
+
+    add_executable(happy_package_reader_tests tests/package_reader_tests.cpp)
+    target_link_libraries(happy_package_reader_tests PRIVATE happy_core miniz)
+    add_test(NAME happy_package_reader_tests COMMAND happy_package_reader_tests)
 endif()
