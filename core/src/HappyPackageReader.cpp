@@ -6,6 +6,7 @@
 #include <limits>
 #include <memory>
 #include <string_view>
+#include <utility>
 
 namespace happy {
 namespace {
@@ -151,6 +152,11 @@ bool open_happy_package(
 
         candidate.files.push_back(path);
         if (path == "manifest.json") {
+            if (stat.m_uncomp_size > 1024 * 1024) {
+                fail(error, "manifest.json exceeds the 1 MiB size limit.");
+                ok = false;
+                break;
+            }
             if (manifest_index != -1) {
                 fail(error, "Package contains duplicate root manifest.json entries.");
                 ok = false;
@@ -171,7 +177,7 @@ bool open_happy_package(
             &archive, static_cast<mz_uint>(manifest_index), &manifest_size, 0);
         if (raw == nullptr || manifest_size > 1024 * 1024) {
             if (raw != nullptr) mz_free(raw);
-            fail(error, "Could not extract manifest.json or manifest exceeds 1 MiB.");
+            fail(error, "Could not extract manifest.json within the 1 MiB limit.");
             ok = false;
         } else {
             const std::string manifest_text(static_cast<const char*>(raw), manifest_size);
