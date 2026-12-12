@@ -1,5 +1,6 @@
 #include "happy/core/HappyPackageExtractor.hpp"
 #include <miniz.h>
+#include <cstdint>
 #include <filesystem>
 #include <fstream>
 #include <string>
