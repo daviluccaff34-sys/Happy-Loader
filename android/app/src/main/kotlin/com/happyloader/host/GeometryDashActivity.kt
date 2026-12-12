@@ -61,8 +61,8 @@ class GeometryDashActivity : Activity() {
         val versionCode = if (android.os.Build.VERSION.SDK_INT >= 28) info.longVersionCode else {
             @Suppress("DEPRECATION") info.versionCode.toLong()
         }
-        require(versionCode == GeometryDashTarget.ANDROID_VERSION_CODE) {
-            "Versão Android incompatível. Esperado ${GeometryDashTarget.ANDROID_VERSION_NAME} (42), encontrado ${info.versionName} ($versionCode)."
+        require(versionCode in GeometryDashTarget.SUPPORTED_ANDROID_VERSION_CODES) {
+            "Versão Android incompatível. Códigos aceitos: ${GeometryDashTarget.SUPPORTED_ANDROID_VERSION_CODES.sorted().joinToString(", ")}. Encontrado ${info.versionName} ($versionCode)."
         }
     }
 
