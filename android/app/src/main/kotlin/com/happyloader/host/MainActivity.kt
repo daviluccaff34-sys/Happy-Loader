@@ -135,9 +135,7 @@ class MainActivity : Activity() {
             isAllCaps = false
             isEnabled = false
             setOnClickListener {
-                packageManager.getLaunchIntentForPackage(gamePackage)?.let { intent ->
-                    startActivity(intent)
-                }
+                startActivity(android.content.Intent(this, GeometryDashActivity::class.java))
             }
         }
         val openParams = LinearLayout.LayoutParams(-1, -2)
@@ -190,7 +188,9 @@ class MainActivity : Activity() {
             .setMessage(
                 "Package: com.davilucca.happyloader\n" +
                 "Jogo-alvo: $gamePackage\n" +
-                "Versões-alvo: Geometry Dash 2.209 / 2.2091\n" +
+                "Versão do jogo: ${GeometryDashTarget.GAME_VERSION}\n" +
+                "Version name Android: ${GeometryDashTarget.ANDROID_VERSION_NAME}\n" +
+                "Version code Android: ${GeometryDashTarget.ANDROID_VERSION_CODE}\n" +
                 "Arquitetura do Happy Loader: arm64-v8a\n" +
                 "Armazenamento dos mods: privado do aplicativo"
             )
