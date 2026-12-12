@@ -2,12 +2,10 @@ package org.cocos2dx.lib
 
 import android.content.Context
 import android.opengl.GLSurfaceView
-import android.view.MotionEvent
 import android.view.KeyEvent
+import android.view.MotionEvent
 
-/**
- * Touch and lifecycle bridge for the game's Cocos2d renderer.
- */
+/** Touch and lifecycle bridge for the Geometry Dash Cocos2d renderer. */
 class Cocos2dxGLSurfaceView(context: Context) : GLSurfaceView(context) {
     lateinit var cocosRenderer: Cocos2dxRenderer
     init {
@@ -15,12 +13,14 @@ class Cocos2dxGLSurfaceView(context: Context) : GLSurfaceView(context) {
         preserveEGLContextOnPause = true
         isFocusableInTouchMode = true
     }
-
     fun attachRenderer(renderer: Cocos2dxRenderer) {
         cocosRenderer = renderer
         setRenderer(renderer)
     }
-
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        if (::cocosRenderer.isInitialized) cocosRenderer.setScreenWidthAndHeight(w, h)
+    }
     override fun onTouchEvent(event: MotionEvent): Boolean {
         val count = event.pointerCount
         val ids = IntArray(count) { event.getPointerId(it) }
@@ -36,14 +36,11 @@ class Cocos2dxGLSurfaceView(context: Context) : GLSurfaceView(context) {
                 val i = event.actionIndex
                 queueEvent { cocosRenderer.touchUp(ids[i], xs[i], ys[i], timestamp) }
             }
-            MotionEvent.ACTION_MOVE ->
-                queueEvent { cocosRenderer.touchMove(ids, xs, ys, timestamp) }
-            MotionEvent.ACTION_CANCEL ->
-                queueEvent { cocosRenderer.touchCancel(ids, xs, ys, timestamp) }
+            MotionEvent.ACTION_MOVE -> queueEvent { cocosRenderer.touchMove(ids, xs, ys, timestamp) }
+            MotionEvent.ACTION_CANCEL -> queueEvent { cocosRenderer.touchCancel(ids, xs, ys, timestamp) }
         }
         return true
     }
-
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         if (keyCode == KeyEvent.KEYCODE_BACK || keyCode == KeyEvent.KEYCODE_MENU) {
             queueEvent { cocosRenderer.keyDown(keyCode) }
@@ -51,7 +48,6 @@ class Cocos2dxGLSurfaceView(context: Context) : GLSurfaceView(context) {
         }
         return super.onKeyDown(keyCode, event)
     }
-
     companion object {
         @JvmStatic fun openIMEKeyboard() {}
         @JvmStatic fun closeIMEKeyboard() {}
