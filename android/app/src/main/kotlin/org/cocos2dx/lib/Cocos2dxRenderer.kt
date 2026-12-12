@@ -27,9 +27,17 @@ class Cocos2dxRenderer : GLSurfaceView.Renderer {
     }
     @Volatile private var width = 0
     @Volatile private var height = 0
+    @Volatile private var initialized = false
     fun setScreenWidthAndHeight(w: Int, h: Int) { width = w; height = h }
-    override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) { nativeInit(width, height) }
-    override fun onSurfaceChanged(gl: GL10?, w: Int, h: Int) { width = w; height = h }
+    override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) { initialized = false }
+    override fun onSurfaceChanged(gl: GL10?, w: Int, h: Int) {
+        width = w
+        height = h
+        if (!initialized && w > 0 && h > 0) {
+            nativeInit(w, h)
+            initialized = true
+        }
+    }
     override fun onDrawFrame(gl: GL10?) = nativeRender()
     fun pause() = nativeOnPause()
     fun resume() = nativeOnResume()
