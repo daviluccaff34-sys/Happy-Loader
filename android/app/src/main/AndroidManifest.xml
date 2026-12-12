@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n    <uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\n    <uses-permission android:name="android.permission.VIBRATE" />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
     <queries>
+        <package android:name="com.geode.launcher" />
+        <package android:name="com.geode.launcher.play" />
         <package android:name="com.robtopx.geometryjump" />
     </queries>
 
@@ -9,9 +12,6 @@
         android:label="Happy Loader"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
-        <activity
-            android:name="com.happyloader.host.GeometryDashActivity"
-            android:exported="false" />
         <activity
             android:name="com.happyloader.host.MainActivity"
             android:exported="true">
