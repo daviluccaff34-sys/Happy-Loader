@@ -5,6 +5,9 @@ namespace happy {
 class HappySdkBridge {
 public:
  explicit HappySdkBridge(HappyRuntime& runtime, HappyLogFn log = nullptr, HappyGetGameVersionFn get_game_version = nullptr);
+ ~HappySdkBridge();
+ HappySdkBridge(const HappySdkBridge&) = delete;
+ HappySdkBridge& operator=(const HappySdkBridge&) = delete;
  const HappyApi* api() const noexcept;
 private:
  static uint64_t subscribe_event(const char*, HappyEventCallbackFn, void*);
