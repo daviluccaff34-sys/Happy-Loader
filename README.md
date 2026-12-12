@@ -154,3 +154,14 @@ Added the first Android host foundation under `android/`:
 This is not yet the Geometry Dash APK or an in-game integration. No Activity,
 launcher UI, game injection or hooks were added. Android compilation and runtime
 testing have not yet been performed.
+
+
+## Stage 15 — GitHub Actions CI
+
+Added `.github/workflows/ci.yml` with two jobs:
+- Linux CMake build and CTest suite.
+- Android ARM64 debug APK build using Java 17, Gradle 8.9, Android API 35 and NDK 27.2.12479018.
+
+The Android APK is uploaded as the `happy-loader-android-arm64-debug` workflow artifact.
+See `docs/HAPPY_CI.md` for instructions. The workflow has been committed, but
+its first run still needs to complete before build/test success can be claimed.
