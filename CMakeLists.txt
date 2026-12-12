@@ -34,6 +34,13 @@ target_include_directories(happy_core PUBLIC
 target_compile_features(happy_core PUBLIC cxx_std_17)
 target_link_libraries(happy_core PRIVATE miniz nlohmann_json::nlohmann_json ${CMAKE_DL_LIBS})
 
+if(ANDROID)
+    find_library(HAPPY_ANDROID_LOG_LIB log)
+    add_library(happy_android_host SHARED android/app/src/main/cpp/HappyJni.cpp)
+    target_link_libraries(happy_android_host PRIVATE happy_core ${HAPPY_ANDROID_LOG_LIB})
+    target_compile_features(happy_android_host PRIVATE cxx_std_17)
+endif()
+
 option(HAPPY_BUILD_TESTS "Build Happy-Loader Core tests" ON)
 if(HAPPY_BUILD_TESTS)
     enable_testing()
