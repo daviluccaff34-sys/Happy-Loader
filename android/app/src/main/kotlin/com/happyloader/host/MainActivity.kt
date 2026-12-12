@@ -2,199 +2,323 @@ package com.happyloader.host
 
 import android.app.Activity
 import android.app.AlertDialog
-import android.content.pm.PackageInfo
-import android.content.pm.PackageManager
-import android.os.Build
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
-import android.graphics.Typeface
 import android.view.Gravity
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
+import org.json.JSONObject
+import java.io.File
+import java.util.zip.ZipFile
 
 class MainActivity : Activity() {
-    private val gamePackage = "com.robtopx.geometryjump"
-    private lateinit var gameStatus: TextView
-    private lateinit var gameDetails: TextView
-    private lateinit var openGameButton: Button
+    private lateinit var list: LinearLayout
+    private lateinit var status: TextView
+    private lateinit var packageDirectory: File
+    private var host: HappyHost? = null
+    private val installed = linkedMapOf<String, ModEntry>()
+    private val enabled = mutableSetOf<String>()
 
-    private fun dp(value: Int): Int =
-        (value * resources.displayMetrics.density).toInt()
+    private data class ModEntry(
+        val id: String,
+        val name: String,
+        val version: String,
+        val author: String,
+        val file: File
+    )
 
-    @Suppress("DEPRECATION")
-    private fun getGamePackageInfo(): PackageInfo? {
-        return try {
-            if (Build.VERSION.SDK_INT >= 33) {
-                packageManager.getPackageInfo(
-                    gamePackage,
-                    PackageManager.PackageInfoFlags.of(0)
-                )
-            } else {
-                packageManager.getPackageInfo(gamePackage, 0)
-            }
-        } catch (_: PackageManager.NameNotFoundException) {
-            null
-        }
-    }
-
-    private fun refreshGameDetection() {
-        val info = getGamePackageInfo()
-        if (info == null) {
-            gameStatus.text = "Geometry Dash não encontrado"
-            gameStatus.setTextColor(0xFFFF8A80.toInt())
-            gameDetails.text =
-                "Pacote procurado: $gamePackage\n" +
-                "Instale/atualize o jogo pela Play Store e toque em Verificar novamente."
-            openGameButton.isEnabled = false
-            return
-        }
-
-        val version = info.versionName ?: "desconhecida"
-        val versionCode = if (Build.VERSION.SDK_INT >= 28) {
-            info.longVersionCode.toString()
-        } else {
-            @Suppress("DEPRECATION")
-            info.versionCode.toString()
-        }
-        val appInfo = info.applicationInfo
-        val gameAbis = if (Build.VERSION.SDK_INT >= 23) {
-            Build.SUPPORTED_ABIS.joinToString(", ")
-        } else {
-            "ABI não disponível"
-        }
-        val nativeDir = appInfo?.nativeLibraryDir ?: "indisponível"
-        val supportsArm64 = Build.SUPPORTED_ABIS.contains("arm64-v8a")
-
-        gameStatus.text = "Geometry Dash encontrado!"
-        gameStatus.setTextColor(0xFF79D7A5.toInt())
-        gameDetails.text =
-            "Versão instalada: $version\n" +
-            "Version code: $versionCode\n" +
-            "Pacote: $gamePackage\n" +
-            "ABIs deste celular: $gameAbis\n" +
-            "Bibliotecas do jogo: $nativeDir\n" +
-            "Compatibilidade ARM64: " +
-            if (supportsArm64) "dispositivo compatível" else "não disponível"
-
-        openGameButton.isEnabled = packageManager.getLaunchIntentForPackage(gamePackage) != null
-    }
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        packageDirectory = File(filesDir, "happy-packages")
+        if (!packageDirectory.exists()) packageDirectory.mkdirs()
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(24), dp(36), dp(24), dp(24))
+            setPadding(dp(18), dp(24), dp(18), dp(18))
             setBackgroundColor(0xFF10131C.toInt())
         }
 
         val title = TextView(this).apply {
             text = "HAPPY LOADER"
-            textSize = 28f
-            setTextColor(0xFFFFFFFF.toInt())
-            typeface = Typeface.DEFAULT_BOLD
+            textSize = 27f
             gravity = Gravity.CENTER
+            setTextColor(0xFFFFFFFF.toInt())
         }
         root.addView(title, LinearLayout.LayoutParams(-1, -2))
 
         val subtitle = TextView(this).apply {
-            text = "Mod loader independente para Geometry Dash"
-            textSize = 14f
-            setTextColor(0xFFB8C2D8.toInt())
+            text = "Gerenciador de mods .happy • Geometry Dash 2.2091"
+            textSize = 13f
             gravity = Gravity.CENTER
-            setPadding(0, dp(10), 0, dp(22))
+            setTextColor(0xFFB8C2D8.toInt())
+            setPadding(0, dp(8), 0, dp(14))
         }
         root.addView(subtitle, LinearLayout.LayoutParams(-1, -2))
 
-        gameStatus = TextView(this).apply {
-            textSize = 18f
-            typeface = Typeface.DEFAULT_BOLD
-            gravity = Gravity.CENTER
-            setPadding(0, dp(12), 0, dp(12))
-        }
-        root.addView(gameStatus, LinearLayout.LayoutParams(-1, -2))
-
-        gameDetails = TextView(this).apply {
+        status = TextView(this).apply {
+            text = "Iniciando Happy Core..."
             textSize = 13f
-            setTextColor(0xFFB8C2D8.toInt())
+            setTextColor(0xFF9BAAC4.toInt())
             gravity = Gravity.CENTER
-            setPadding(dp(8), dp(4), dp(8), dp(18))
+            setPadding(0, dp(8), 0, dp(12))
         }
-        root.addView(gameDetails, LinearLayout.LayoutParams(-1, -2))
+        root.addView(status, LinearLayout.LayoutParams(-1, -2))
 
-        val verifyButton = Button(this).apply {
-            text = "Verificar novamente"
+        val importButton = Button(this).apply {
+            text = "＋  Importar arquivo .happy"
             isAllCaps = false
-            setOnClickListener { refreshGameDetection() }
+            setOnClickListener { choosePackage() }
         }
-        root.addView(verifyButton, LinearLayout.LayoutParams(-1, -2))
+        root.addView(importButton, LinearLayout.LayoutParams(-1, -2))
 
-        openGameButton = Button(this).apply {
-            text = "Abrir Geometry Dash"
+        val refreshButton = Button(this).apply {
+            text = "Atualizar lista"
             isAllCaps = false
-            isEnabled = false
-            setOnClickListener {
-                startActivity(android.content.Intent(this, GeometryDashActivity::class.java))
-            }
+            setOnClickListener { renderMods() }
         }
-        val openParams = LinearLayout.LayoutParams(-1, -2)
-        openParams.topMargin = dp(8)
-        root.addView(openGameButton, openParams)
+        root.addView(refreshButton, LinearLayout.LayoutParams(-1, -2))
 
-        val modsButton = Button(this).apply {
-            text = "Mods"
-            isAllCaps = false
-            setOnClickListener {
-                AlertDialog.Builder(this@MainActivity)
-                    .setTitle("Gerenciador de mods")
-                    .setMessage(
-                        "O formato .happy, o SDK e o núcleo nativo estão em desenvolvimento. " +
-                        "A detecção do jogo não significa que os mods já estejam sendo executados dentro dele."
-                    )
-                    .setPositiveButton("OK", null)
-                    .show()
-            }
+        val section = TextView(this).apply {
+            text = "SEUS MODS"
+            textSize = 12f
+            setTextColor(0xFF8FA3C7.toInt())
+            setPadding(0, dp(18), 0, dp(8))
         }
-        val modsParams = LinearLayout.LayoutParams(-1, -2)
-        modsParams.topMargin = dp(8)
-        root.addView(modsButton, modsParams)
+        root.addView(section, LinearLayout.LayoutParams(-1, -2))
 
-        val settingsButton = Button(this).apply {
-            text = "Configurações"
-            isAllCaps = false
-            setOnClickListener { showSettings() }
-        }
-        val settingsParams = LinearLayout.LayoutParams(-1, -2)
-        settingsParams.topMargin = dp(8)
-        root.addView(settingsButton, settingsParams)
+        val scroll = ScrollView(this)
+        list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        scroll.addView(list)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
         val footer = TextView(this).apply {
-            text = "Happy Loader 0.1.2 • Android ARM64"
-            textSize = 12f
-            setTextColor(0xFF7E899F.toInt())
+            text = "Happy Loader • formato .happy v1 • Android ARM64"
+            textSize = 11f
             gravity = Gravity.CENTER
-            setPadding(0, dp(24), 0, 0)
+            setTextColor(0xFF71809A.toInt())
+            setPadding(0, dp(12), 0, 0)
         }
         root.addView(footer, LinearLayout.LayoutParams(-1, -2))
-
         setContentView(root)
-        refreshGameDetection()
+
+        try {
+            host = HappyHost(this, GeometryDashTarget.GAME_VERSION)
+            loadSavedPackages()
+            status.text = "Happy Core pronto • ${installed.size} mod(s) importado(s)"
+            status.setTextColor(0xFF79D7A5.toInt())
+        } catch (error: Throwable) {
+            status.text = "Erro ao iniciar Happy Core: ${error.message}"
+            status.setTextColor(0xFFFF8A80.toInt())
+        }
+        renderMods()
     }
 
-    private fun showSettings() {
-        AlertDialog.Builder(this)
-            .setTitle("Configurações")
-            .setMessage(
-                "Package: com.davilucca.happyloader\n" +
-                "Jogo-alvo: $gamePackage\n" +
-                "Versão do jogo: ${GeometryDashTarget.GAME_VERSION}\n" +
-                "Version name Android: ${GeometryDashTarget.ANDROID_VERSION_NAME}\n" +
-                "Version code Android: ${GeometryDashTarget.ANDROID_VERSION_CODE}\n" +
-                "Arquitetura do Happy Loader: arm64-v8a\n" +
-                "Armazenamento dos mods: privado do aplicativo"
+    private fun choosePackage() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+            putExtra(Intent.EXTRA_MIME_TYPES, arrayOf(
+                "application/zip",
+                "application/octet-stream",
+                "application/x-zip-compressed"
+            ))
+        }
+        @Suppress("DEPRECATION")
+        startActivityForResult(intent, REQUEST_PACKAGE)
+    }
+
+    @Deprecated("Using the platform document picker for broad Android compatibility")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQUEST_PACKAGE || resultCode != RESULT_OK) return
+        val uri = data?.data ?: return
+        importPackage(uri)
+    }
+
+    private fun importPackage(uri: Uri) {
+        try {
+            val temp = File(cacheDir, "incoming-${System.currentTimeMillis()}.happy")
+            contentResolver.openInputStream(uri).use { input ->
+                requireNotNull(input) { "Não foi possível abrir o arquivo escolhido." }
+                temp.outputStream().use { output -> input.copyTo(output) }
+            }
+
+            val entry = readManifest(temp)
+            require(!installed.containsKey(entry.id)) {
+                "Já existe um mod com o ID ${entry.id}."
+            }
+
+            val destination = File(packageDirectory, "${entry.id}.happy")
+            if (!temp.renameTo(destination)) {
+                temp.copyTo(destination, overwrite = true)
+                temp.delete()
+            }
+            val saved = entry.copy(file = destination)
+
+            // The native Core checks the complete package manifest and game version.
+            host?.loadPackage(destination)
+                ?: error("Happy Core não está inicializado.")
+            installed[saved.id] = saved
+            status.text = "Importado: ${saved.name} ${saved.version}"
+            status.setTextColor(0xFF79D7A5.toInt())
+            renderMods()
+        } catch (error: Throwable) {
+            status.text = "Falha ao importar: ${error.message ?: "arquivo inválido"}"
+            status.setTextColor(0xFFFF8A80.toInt())
+        }
+    }
+
+    private fun readManifest(file: File): ModEntry {
+        ZipFile(file).use { zip ->
+            val manifestEntry = zip.getEntry("manifest.json")
+                ?: error("O .happy não possui manifest.json na raiz.")
+            require(!manifestEntry.isDirectory && manifestEntry.size <= 1024 * 1024) {
+                "manifest.json inválido ou maior que 1 MiB."
+            }
+            val jsonText = zip.getInputStream(manifestEntry).bufferedReader(Charsets.UTF_8).use {
+                it.readText()
+            }
+            val json = JSONObject(jsonText)
+            val id = json.getString("id")
+            require(Regex("^[a-z0-9._-]+$").matches(id)) { "ID de mod inválido." }
+            return ModEntry(
+                id = id,
+                name = json.getString("name"),
+                version = json.getString("version"),
+                author = json.optString("author", "Desconhecido"),
+                file = file
             )
-            .setPositiveButton("Fechar", null)
+        }
+    }
+
+    private fun loadSavedPackages() {
+        packageDirectory.listFiles { file -> file.isFile && file.extension == "happy" }
+            ?.sortedBy { it.name }
+            ?.forEach { file ->
+                try {
+                    val entry = readManifest(file)
+                    if (installed.containsKey(entry.id)) return@forEach
+                    host?.loadPackage(file)
+                    installed[entry.id] = entry
+                } catch (_: Throwable) {
+                    // Keep invalid packages on disk for the user to inspect or remove.
+                }
+            }
+    }
+
+    private fun toggleMod(entry: ModEntry) {
+        try {
+            val loader = host ?: error("Happy Core não está inicializado.")
+            if (enabled.contains(entry.id)) {
+                loader.disableMod(entry.id)
+                enabled.remove(entry.id)
+                status.text = "${entry.name} desativado."
+            } else {
+                loader.enableMod(entry.id)
+                enabled.add(entry.id)
+                status.text = "${entry.name} ativado."
+            }
+            status.setTextColor(0xFF79D7A5.toInt())
+            renderMods()
+        } catch (error: Throwable) {
+            status.text = "Erro em ${entry.name}: ${error.message}"
+            status.setTextColor(0xFFFF8A80.toInt())
+        }
+    }
+
+    private fun removeMod(entry: ModEntry) {
+        AlertDialog.Builder(this)
+            .setTitle("Remover ${entry.name}?")
+            .setMessage("O arquivo .happy será removido do armazenamento privado do Happy Loader.")
+            .setNegativeButton("Cancelar", null)
+            .setPositiveButton("Remover") { _, _ ->
+                try {
+                    if (enabled.contains(entry.id)) {
+                        host?.disableMod(entry.id)
+                        enabled.remove(entry.id)
+                    }
+                    // A loaded package cannot be unregistered in this Core version.
+                    // Remove it from disk and it will disappear after restarting the app.
+                    entry.file.delete()
+                    installed.remove(entry.id)
+                    status.text = "Arquivo removido. Reinicie o Happy Loader para limpar o registro nativo."
+                    renderMods()
+                } catch (error: Throwable) {
+                    status.text = "Não foi possível remover: ${error.message}"
+                }
+            }
             .show()
+    }
+
+    private fun renderMods() {
+        if (!::list.isInitialized) return
+        list.removeAllViews()
+        if (installed.isEmpty()) {
+            val empty = TextView(this).apply {
+                text = "Nenhum mod importado.\nToque em “Importar arquivo .happy” para começar."
+                textSize = 14f
+                gravity = Gravity.CENTER
+                setTextColor(0xFF9BAAC4.toInt())
+                setPadding(dp(12), dp(28), dp(12), dp(28))
+            }
+            list.addView(empty)
+            return
+        }
+
+        installed.values.forEach { entry ->
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(14), dp(12), dp(14), dp(12))
+                setBackgroundColor(0xFF1B2231.toInt())
+            }
+            val name = TextView(this).apply {
+                text = entry.name
+                textSize = 17f
+                setTextColor(0xFFFFFFFF.toInt())
+            }
+            card.addView(name)
+            val details = TextView(this).apply {
+                text = "${entry.id}  •  v${entry.version}\nAutor: ${entry.author}\n" +
+                    if (enabled.contains(entry.id)) "Estado: ATIVO" else "Estado: DESATIVADO"
+                textSize = 12f
+                setTextColor(if (enabled.contains(entry.id)) 0xFF79D7A5.toInt() else 0xFFB8C2D8.toInt())
+                setPadding(0, dp(5), 0, dp(8))
+            }
+            card.addView(details)
+            val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            val toggle = Button(this).apply {
+                text = if (enabled.contains(entry.id)) "Desativar" else "Ativar"
+                isAllCaps = false
+                setOnClickListener { toggleMod(entry) }
+            }
+            actions.addView(toggle, LinearLayout.LayoutParams(0, -2, 1f))
+            val remove = Button(this).apply {
+                text = "Remover"
+                isAllCaps = false
+                setOnClickListener { removeMod(entry) }
+            }
+            val removeParams = LinearLayout.LayoutParams(0, -2, 1f)
+            removeParams.leftMargin = dp(6)
+            actions.addView(remove, removeParams)
+            card.addView(actions)
+            val cardParams = LinearLayout.LayoutParams(-1, -2)
+            cardParams.bottomMargin = dp(10)
+            list.addView(card, cardParams)
+        }
+    }
+
+    override fun onDestroy() {
+        host?.close()
+        host = null
+        super.onDestroy()
+    }
+
+    companion object {
+        private const val REQUEST_PACKAGE = 5201
     }
 }
