@@ -130,3 +130,12 @@ O Core agora inclui `extract_happy_package()`, que extrai um pacote previamente 
 O Core agora inclui HappyNativeModule, que abre uma biblioteca nativa já extraída, procura os pontos de entrada happy_mod_init() e happy_mod_shutdown(), chama a inicialização e encerra o módulo antes de fechar a biblioteca. O carregador usa dlopen/dlsym no Android, Linux e plataformas Apple. O teste nativo cria uma pequena biblioteca compartilhada de teste e verifica o carregamento e o ciclo de vida no computador de desenvolvimento. Guia: [docs/HAPPY_NATIVE_MODULE.md](docs/HAPPY_NATIVE_MODULE.md).
 
 **Limites importantes:** isso ainda não integra o Happy ao Geometry Dash nem injeta hooks no jogo. O app Android ainda precisa coordenar validação, extração, SDK bridge e o ciclo de vida dos módulos. Código nativo de mods é executado com as permissões do aplicativo: carregue apenas mods de fontes confiáveis e sempre a partir do armazenamento interno privado. A compilação e os testes ainda não foram executados nesta etapa.
+
+
+## Etapa 13 — Integração do ciclo de vida nativo
+
+O HappyModLoader agora possui um modo nativo integrado, ativado pelo construtor que recebe HappyRuntime, HappySdkBridge e o diretório interno privado dos mods. Nesse modo, enable_mod() verifica dependências, extrai o .happy, carrega a biblioteca, chama happy_mod_init() e só então marca o mod como ativo. disable_mod() verifica dependências, emite o evento de desativação, chama happy_mod_shutdown(), fecha a biblioteca e remove os arquivos extraídos. O construtor antigo continua disponível em modo de metadados, sem executar código nativo.
+
+O teste happy_native_lifecycle_tests foi adicionado para verificar o fluxo completo no host de desenvolvimento, incluindo criação do pacote, extração, carregamento e desativação. Guia: [docs/HAPPY_MOD_LOADER.md](docs/HAPPY_MOD_LOADER.md).
+
+**Limites:** o app precisa fornecer um diretório realmente privado e manter HappyRuntime e HappySdkBridge vivos até o loader ser destruído. Mods executam código nativo com as permissões do app; use apenas pacotes confiáveis. Isso ainda não integra nem injeta código no Geometry Dash. A compilação e os testes ainda não foram executados.
