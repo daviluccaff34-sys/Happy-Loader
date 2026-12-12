@@ -117,3 +117,9 @@ O Core agora inclui `HappySdkBridge`, que fornece a tabela `HappyApi` e conecta 
 O `HappyModLoader` coordena a leitura e o registro de pacotes `.happy`, consulta os pacotes carregados e controla ativação/desativação com verificação de dependências. O teste `happy_mod_loader_tests` cobre dependências, ordem de ativação e proteção contra desativar uma dependência em uso. Guia: [docs/HAPPY_MOD_LOADER.md](docs/HAPPY_MOD_LOADER.md).
 
 **Limite desta etapa:** o engine valida o pacote e registra metadados; ainda não extrai nem executa bibliotecas `.so`. Os testes usam uma biblioteca placeholder, não código executável. O carregamento nativo, o ciclo real de `happy_mod_init()`/`happy_mod_shutdown()` e a integração com Geometry Dash ainda não foram implementados.
+
+## Etapa 11 — Extração segura de pacotes
+
+O Core agora inclui `extract_happy_package()`, que extrai um pacote previamente validado para um diretório privado indicado pelo aplicativo e retorna o caminho da biblioteca declarada. A extração rejeita caminhos inseguros, links simbólicos nos diretórios criados, destinos preexistentes e pacotes acima dos limites definidos. O teste `happy_package_extractor_tests` cobre a extração e a proteção contra sobrescrita. Guia: [docs/HAPPY_PACKAGE_EXTRACTOR.md](docs/HAPPY_PACKAGE_EXTRACTOR.md).
+
+**Limite desta etapa:** os arquivos são apenas extraídos; o `.so` ainda não é carregado nem executado. O app Android deverá fornecer uma pasta interna privada (por exemplo, sob `filesDir`). Os testes e a compilação ainda precisam ser executados.
