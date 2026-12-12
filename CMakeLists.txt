@@ -22,6 +22,7 @@ add_library(happy_core
     core/src/HappyRuntime.cpp
     core/src/HappySdkBridge.cpp
     core/src/HappyModLoader.cpp
+    core/src/HappyPackageExtractor.cpp
     core/src/HappyManifest.cpp
     core/src/HappyPackageReader.cpp
 )
@@ -56,4 +57,7 @@ if(HAPPY_BUILD_TESTS)
     add_executable(happy_mod_loader_tests tests/mod_loader_tests.cpp)
     target_link_libraries(happy_mod_loader_tests PRIVATE happy_core miniz)
     add_test(NAME happy_mod_loader_tests COMMAND happy_mod_loader_tests)
+    add_executable(happy_package_extractor_tests tests/package_extractor_tests.cpp)
+    target_link_libraries(happy_package_extractor_tests PRIVATE happy_core miniz)
+    add_test(NAME happy_package_extractor_tests COMMAND happy_package_extractor_tests)
 endif()
