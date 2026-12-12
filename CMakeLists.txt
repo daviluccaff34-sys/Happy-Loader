@@ -12,6 +12,9 @@ FetchContent_Declare(miniz GIT_REPOSITORY https://github.com/richgel999/miniz.gi
 FetchContent_Declare(nlohmann_json GIT_REPOSITORY https://github.com/nlohmann/json.git GIT_TAG v3.11.3 GIT_SHALLOW TRUE)
 FetchContent_MakeAvailable(miniz nlohmann_json)
 
+# happy_game_bootstrap is shared; its static dependency must also be PIC.
+set_target_properties(miniz PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
