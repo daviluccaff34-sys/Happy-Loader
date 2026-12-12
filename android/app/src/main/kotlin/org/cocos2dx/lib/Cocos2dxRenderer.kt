@@ -4,12 +4,10 @@ import android.opengl.GLSurfaceView
 import javax.microedition.khronos.egl.EGLConfig
 import javax.microedition.khronos.opengles.GL10
 
-/**
- * JNI-compatible Cocos renderer entry points used by the Android GD build.
- */
+/** JNI-compatible renderer entry points used by the Android Geometry Dash build. */
 class Cocos2dxRenderer : GLSurfaceView.Renderer {
     companion object {
-        @JvmStatic external fun setAnimationInterval(interval: Double)
+        @JvmStatic fun setAnimationInterval(interval: Double) {}
         @JvmStatic private external fun nativeInit(width: Int, height: Int)
         @JvmStatic private external fun nativeRender()
         @JvmStatic private external fun nativeOnPause()
@@ -24,19 +22,12 @@ class Cocos2dxRenderer : GLSurfaceView.Renderer {
         @JvmStatic private external fun nativeDeleteBackward()
         @JvmStatic private external fun nativeTextClosed()
     }
-
     @Volatile private var width = 0
     @Volatile private var height = 0
-
-    override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
-        nativeInit(width, height)
-    }
-    override fun onSurfaceChanged(gl: GL10?, w: Int, h: Int) {
-        width = w
-        height = h
-    }
+    fun setScreenWidthAndHeight(w: Int, h: Int) { width = w; height = h }
+    override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) { nativeInit(width, height) }
+    override fun onSurfaceChanged(gl: GL10?, w: Int, h: Int) { width = w; height = h }
     override fun onDrawFrame(gl: GL10?) = nativeRender()
-
     fun pause() = nativeOnPause()
     fun resume() = nativeOnResume()
     fun touchDown(id: Int, x: Float, y: Float, t: Double) = nativeTouchesBegin(id, x, y, t)
