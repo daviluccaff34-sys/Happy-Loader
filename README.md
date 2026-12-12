@@ -139,3 +139,18 @@ O HappyModLoader agora possui um modo nativo integrado, ativado pelo construtor 
 O teste happy_native_lifecycle_tests foi adicionado para verificar o fluxo completo no host de desenvolvimento, incluindo criação do pacote, extração, carregamento e desativação. Guia: [docs/HAPPY_MOD_LOADER.md](docs/HAPPY_MOD_LOADER.md).
 
 **Limites:** o app precisa fornecer um diretório realmente privado e manter HappyRuntime e HappySdkBridge vivos até o loader ser destruído. Mods executam código nativo com as permissões do app; use apenas pacotes confiáveis. Isso ainda não integra nem injeta código no Geometry Dash. A compilação e os testes ainda não foram executados.
+
+
+## Stage 14 — Happy Android Host
+
+Added the first Android host foundation under `android/`:
+- Gradle Android application module configured for API 35 and ARM64.
+- JNI shared library target `happy_android_host`, connected to `happy_core`.
+- Kotlin `HappyHost` wrapper for initialization, loading `.happy` packages,
+  enabling mods and disabling mods.
+- Extracted mod files are directed to the app-private `filesDir/happy-mods`.
+- Documentation: `docs/HAPPY_ANDROID_HOST.md`.
+
+This is not yet the Geometry Dash APK or an in-game integration. No Activity,
+launcher UI, game injection or hooks were added. Android compilation and runtime
+testing have not yet been performed.
