@@ -5,6 +5,7 @@ import android.content.pm.ActivityInfo
 import android.content.pm.PackageInfo
 import android.content.res.AssetManager
 import android.os.Bundle
+import android.os.Environment
 import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
@@ -15,6 +16,8 @@ import org.cocos2dx.lib.Cocos2dxGLSurfaceView
 import org.cocos2dx.lib.Cocos2dxHelper
 import org.cocos2dx.lib.Cocos2dxRenderer
 import org.fmod.FMOD
+import com.customRobTop.BaseRobTopActivity
+import com.customRobTop.JniToCpp
 import java.io.File
 import java.util.zip.ZipFile
 
@@ -45,6 +48,8 @@ class GeometryDashActivity : Activity() {
             loadGameLibrary(gameInfo, "fmod")
             loadGameLibrary(gameInfo, "cocos2dcpp")
             Cocos2dxHelper.nativeSetApkPath(gameInfo.applicationInfo!!.sourceDir)
+            JniToCpp.setupHSSAssets(gameInfo.applicationInfo!!.sourceDir, Environment.getExternalStorageDirectory().absolutePath)
+            BaseRobTopActivity.setCurrentActivity(this)
             startHappyRuntime()
             createGameSurface()
         } catch (error: Throwable) {
