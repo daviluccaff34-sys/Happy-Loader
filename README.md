@@ -111,3 +111,9 @@ O Core agora inclui `HappySdkBridge`, que fornece a tabela `HappyApi` e conecta 
 - [ ] Criar o aplicativo Android do Happy-Loader.
 - [ ] Criar `GeometryDashActivity.kt` na etapa do APK, como componente de integração com a atividade/tela do Geometry Dash.
 - [ ] Integrar o app Android ao Core e ao sistema de eventos.
+
+## Etapa 10 — Happy Mod Loader Engine
+
+O `HappyModLoader` coordena a leitura e o registro de pacotes `.happy`, consulta os pacotes carregados e controla ativação/desativação com verificação de dependências. O teste `happy_mod_loader_tests` cobre dependências, ordem de ativação e proteção contra desativar uma dependência em uso. Guia: [docs/HAPPY_MOD_LOADER.md](docs/HAPPY_MOD_LOADER.md).
+
+**Limite desta etapa:** o engine valida o pacote e registra metadados; ainda não extrai nem executa bibliotecas `.so`. Os testes usam uma biblioteca placeholder, não código executável. O carregamento nativo, o ciclo real de `happy_mod_init()`/`happy_mod_shutdown()` e a integração com Geometry Dash ainda não foram implementados.
