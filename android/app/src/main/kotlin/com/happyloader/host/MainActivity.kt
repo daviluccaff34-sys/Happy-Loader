@@ -330,6 +330,23 @@ class MainActivity : Activity() {
             status.setTextColor(0xFFFF8A80.toInt())
             return
         }
+        val gameVersionCode = try {
+            if (Build.VERSION.SDK_INT >= 28) {
+                packageManager.getPackageInfo(GAME_PACKAGE, 0).longVersionCode
+            } else {
+                @Suppress("DEPRECATION")
+                packageManager.getPackageInfo(GAME_PACKAGE, 0).versionCode.toLong()
+            }
+        } catch (error: Throwable) {
+            status.text = "Não foi possível verificar a versão do Geometry Dash: " + error.message
+            status.setTextColor(0xFFFF8A80.toInt())
+            return
+        }
+        if (gameVersionCode != 42L && gameVersionCode != 43L) {
+            status.text = "Versão do Geometry Dash não suportada pelo Happy: versionCode " + gameVersionCode + ". Aceitas: 42 e 43."
+            status.setTextColor(0xFFFF8A80.toInt())
+            return
+        }
         try {
             val intent = Intent(Intent.ACTION_VIEW, Uri.parse("geode-launcher://main/launch")).setPackage(geode)
             startActivity(intent)
