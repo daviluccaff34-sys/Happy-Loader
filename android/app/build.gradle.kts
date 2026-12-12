@@ -11,26 +11,11 @@ android {
         applicationId = "com.davilucca.happyloader"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.1"
+        versionCode = 2
+        versionName = "0.2.0"
 
         ndk {
             abiFilters += "arm64-v8a"
-        }
-
-        externalNativeBuild {
-            cmake {
-                cppFlags += listOf("-std=c++17")
-                arguments += listOf("-DHAPPY_BUILD_TESTS=OFF")
-            }
-        }
-    }
-
-    externalNativeBuild {
-        cmake {
-            // Reuses the repository's root CMake project and its happy_core target.
-            path = file("../../CMakeLists.txt")
-            version = "3.22.1"
         }
     }
 
@@ -42,4 +27,8 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+}
+
+dependencies {
+    implementation("androidx.documentfile:documentfile:1.1.0")
 }
