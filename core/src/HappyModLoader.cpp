@@ -16,8 +16,12 @@ HappyModLoader::HappyModLoader(HappyRuntime& runtime, HappySdkBridge& bridge, st
     : runtime_(runtime), bridge_(&bridge), private_mods_directory_(std::move(private_mods_directory)) {}
 
 HappyModLoader::~HappyModLoader() {
-    // Native module destructors call happy_mod_shutdown() before dlclose().
+    // Publish shutdown state while modules are still resident, then let their
+    // destructors call happy_mod_shutdown() before dlclose().
     // The caller must keep the bridge/runtime alive until this loader is destroyed.
+    for (const auto& item : native_modules_) {
+        if (runtime_.is_enabled(item.first)) runtime_.disable_mod(item.first, nullptr);
+    }
     native_modules_.clear();
 }
 
