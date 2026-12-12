@@ -63,8 +63,8 @@ ctest --test-dir build --output-on-failure
 - [x] Ferramenta de empacotamento .happy
 - [x] Testes unitários do empacotador adicionados
 - [ ] Empacotador e leitor testados em Android/Termux
-- [ ] Extração segura para instalação
-- [ ] API/SDK para mods
+- [x] Extração segura para instalação
+- [x] API/SDK para mods
 - [ ] Integração nativa com Geometry Dash Android
 
 ## Aviso
@@ -123,3 +123,10 @@ O `HappyModLoader` coordena a leitura e o registro de pacotes `.happy`, consulta
 O Core agora inclui `extract_happy_package()`, que extrai um pacote previamente validado para um diretório privado indicado pelo aplicativo e retorna o caminho da biblioteca declarada. A extração rejeita caminhos inseguros, links simbólicos nos diretórios criados, destinos preexistentes e pacotes acima dos limites definidos. O teste `happy_package_extractor_tests` cobre a extração e a proteção contra sobrescrita. Guia: [docs/HAPPY_PACKAGE_EXTRACTOR.md](docs/HAPPY_PACKAGE_EXTRACTOR.md).
 
 **Limite desta etapa:** os arquivos são apenas extraídos; o `.so` ainda não é carregado nem executado. O app Android deverá fornecer uma pasta interna privada (por exemplo, sob `filesDir`). Os testes e a compilação ainda precisam ser executados.
+
+
+## Etapa 12 — Happy Native Module Loader
+
+O Core agora inclui HappyNativeModule, que abre uma biblioteca nativa já extraída, procura os pontos de entrada happy_mod_init() e happy_mod_shutdown(), chama a inicialização e encerra o módulo antes de fechar a biblioteca. O carregador usa dlopen/dlsym no Android, Linux e plataformas Apple. O teste nativo cria uma pequena biblioteca compartilhada de teste e verifica o carregamento e o ciclo de vida no computador de desenvolvimento. Guia: [docs/HAPPY_NATIVE_MODULE.md](docs/HAPPY_NATIVE_MODULE.md).
+
+**Limites importantes:** isso ainda não integra o Happy ao Geometry Dash nem injeta hooks no jogo. O app Android ainda precisa coordenar validação, extração, SDK bridge e o ciclo de vida dos módulos. Código nativo de mods é executado com as permissões do aplicativo: carregue apenas mods de fontes confiáveis e sempre a partir do armazenamento interno privado. A compilação e os testes ainda não foram executados nesta etapa.
