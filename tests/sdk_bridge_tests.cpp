@@ -1,0 +1,6 @@
+#include "happy/core/HappySdkBridge.hpp"
+#include <cassert>
+#include <cstring>
+#include <string>
+namespace { int calls=0; std::string seen_name,seen_payload; void callback(const char* n,const char* p,void* u){ assert(u==reinterpret_cast<void*>(0x1234)); ++calls; seen_name=n?n:""; seen_payload=p?p:""; } void logger(int32_t,const char* m){assert(m);} const char* version(){return "2.2091";} }
+int main(){ happy::HappyRuntime runtime; happy::HappySdkBridge bridge(runtime,logger,version); const HappyApi* api=bridge.api(); assert(api && api->struct_size==sizeof(HappyApi)); assert(api->abi_version==HAPPY_MOD_ABI_VERSION); assert(std::strcmp(api->get_game_version(),"2.2091")==0); assert(api->events && api->events->api_version==HAPPY_EVENT_API_VERSION); auto id=api->events->subscribe("sdk.test",callback,reinterpret_cast<void*>(0x1234)); assert(id); assert(api->events->emit("sdk.test","payload")==0); assert(calls==1 && seen_name=="sdk.test" && seen_payload=="payload"); assert(api->events->unsubscribe(id)==0); assert(api->events->unsubscribe(id)==-1); assert(api->events->emit("sdk.test","again")==0 && calls==1); assert(api->events->subscribe("",callback,nullptr)==0); assert(api->events->subscribe("x",nullptr,nullptr)==0); assert(api->events->emit(nullptr,"x")==-1); assert(api->events->emit("valid",nullptr)==0); }
