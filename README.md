@@ -94,6 +94,12 @@ O barramento permite assinar, cancelar assinatura e emitir eventos. Um listener 
 
 **Limite desta etapa:** ativar um mod altera apenas o estado mantido pelo Core. Ainda não extrai pacotes, carrega bibliotecas `.so`, executa código de mods nem se integra ao Geometry Dash. O barramento C++ ainda não está exposto no ABI C do SDK.
 
+## Etapa 8 — Happy SDK Events
+
+O SDK agora define `HappyEventApi` no ABI C, com funções para assinar eventos, cancelar assinaturas e emitir eventos. O exemplo `hello_mod` demonstra a assinatura de `mod.enabled` e cancela a assinatura no encerramento. Guia: [docs/HAPPY_SDK.md](docs/HAPPY_SDK.md).
+
+**Limite desta etapa:** o contrato C ABI está definido, mas ainda falta o adaptador que conecta `HappyApi.events` ao barramento C++ do Core. Portanto, mods ainda não recebem eventos dentro do Geometry Dash. O carregamento e a execução de bibliotecas também não estão implementados.
+
 ## Planejamento Android futuro
 
 - [ ] Criar o aplicativo Android do Happy-Loader.
