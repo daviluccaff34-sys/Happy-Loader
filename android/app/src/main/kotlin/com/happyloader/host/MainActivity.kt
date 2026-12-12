@@ -83,6 +83,22 @@ class MainActivity : Activity() {
         }
         root.addView(refreshButton, LinearLayout.LayoutParams(-1, -2))
 
+        val launchButton = Button(this).apply {
+            text = "▶  Iniciar Geometry Dash com Happy"
+            isAllCaps = false
+            setOnClickListener {
+                getSharedPreferences("happy", MODE_PRIVATE)
+                    .edit().putStringSet("enabled_mods", enabled.toSet()).apply()
+                try {
+                    startActivity(Intent(this@MainActivity, GeometryDashActivity::class.java))
+                } catch (error: Throwable) {
+                    status.text = "Não foi possível abrir o jogo: ${error.message}"
+                    status.setTextColor(0xFFFF8A80.toInt())
+                }
+            }
+        }
+        root.addView(launchButton, LinearLayout.LayoutParams(-1, -2))
+
         val section = TextView(this).apply {
             text = "SEUS MODS"
             textSize = 12f
@@ -107,6 +123,8 @@ class MainActivity : Activity() {
         setContentView(root)
 
         try {
+            enabled.addAll(getSharedPreferences("happy", MODE_PRIVATE)
+                .getStringSet("enabled_mods", mutableSetOf()) ?: emptySet())
             host = HappyHost(this, GeometryDashTarget.GAME_VERSION)
             loadSavedPackages()
             status.text = "Happy Core pronto • ${installed.size} mod(s) importado(s)"
@@ -165,6 +183,8 @@ class MainActivity : Activity() {
                 ?: error("Happy Core não está inicializado.")
             installed[saved.id] = saved
             status.text = "Importado: ${saved.name} ${saved.version}"
+            getSharedPreferences("happy", MODE_PRIVATE)
+                .edit().putStringSet("enabled_mods", enabled.toSet()).apply()
             status.setTextColor(0xFF79D7A5.toInt())
             renderMods()
         } catch (error: Throwable) {
@@ -209,6 +229,9 @@ class MainActivity : Activity() {
                     // Keep invalid packages on disk for the user to inspect or remove.
                 }
             }
+        enabled.toList().forEach { id ->
+            if (installed.containsKey(id)) runCatching { host?.enableMod(id) }
+        }
     }
 
     private fun toggleMod(entry: ModEntry) {
