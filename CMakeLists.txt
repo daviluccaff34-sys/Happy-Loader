@@ -3,25 +3,13 @@ cmake_minimum_required(VERSION 3.16)
 project(HappyLoader VERSION 0.1.0 LANGUAGES CXX)
 
 include(FetchContent)
-
-# Third-party libraries are fetched at configure time.
 set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(BUILD_FUZZERS OFF CACHE BOOL "" FORCE)
 set(BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(INSTALL_PROJECT OFF CACHE BOOL "" FORCE)
 
-FetchContent_Declare(
-    miniz
-    GIT_REPOSITORY https://github.com/richgel999/miniz.git
-    GIT_TAG 3.1.0
-    GIT_SHALLOW TRUE
-)
-FetchContent_Declare(
-    nlohmann_json
-    GIT_REPOSITORY https://github.com/nlohmann/json.git
-    GIT_TAG v3.11.3
-    GIT_SHALLOW TRUE
-)
+FetchContent_Declare(miniz GIT_REPOSITORY https://github.com/richgel999/miniz.git GIT_TAG 3.1.0 GIT_SHALLOW TRUE)
+FetchContent_Declare(nlohmann_json GIT_REPOSITORY https://github.com/nlohmann/json.git GIT_TAG v3.11.3 GIT_SHALLOW TRUE)
 FetchContent_MakeAvailable(miniz nlohmann_json)
 
 set(CMAKE_CXX_STANDARD 17)
@@ -32,40 +20,36 @@ add_library(happy_core
     core/src/ModRegistry.cpp
     core/src/HappyEventBus.cpp
     core/src/HappyRuntime.cpp
+    core/src/HappySdkBridge.cpp
     core/src/HappyManifest.cpp
     core/src/HappyPackageReader.cpp
 )
-
-target_include_directories(happy_core
-    PUBLIC
-        ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+target_include_directories(happy_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/sdk/include
 )
-
 target_compile_features(happy_core PUBLIC cxx_std_17)
 target_link_libraries(happy_core PRIVATE miniz nlohmann_json::nlohmann_json)
 
 option(HAPPY_BUILD_TESTS "Build Happy-Loader Core tests" ON)
-
 if(HAPPY_BUILD_TESTS)
     enable_testing()
-
     add_executable(happy_core_tests tests/registry_tests.cpp)
     target_link_libraries(happy_core_tests PRIVATE happy_core)
     add_test(NAME happy_core_registry_tests COMMAND happy_core_tests)
-
     add_executable(happy_manifest_tests tests/manifest_tests.cpp)
     target_link_libraries(happy_manifest_tests PRIVATE happy_core)
     add_test(NAME happy_manifest_tests COMMAND happy_manifest_tests)
-
     add_executable(happy_package_reader_tests tests/package_reader_tests.cpp)
     target_link_libraries(happy_package_reader_tests PRIVATE happy_core miniz)
     add_test(NAME happy_package_reader_tests COMMAND happy_package_reader_tests)
-
     add_executable(happy_event_bus_tests tests/event_bus_tests.cpp)
     target_link_libraries(happy_event_bus_tests PRIVATE happy_core)
     add_test(NAME happy_event_bus_tests COMMAND happy_event_bus_tests)
-
     add_executable(happy_runtime_tests tests/runtime_tests.cpp)
     target_link_libraries(happy_runtime_tests PRIVATE happy_core)
     add_test(NAME happy_runtime_tests COMMAND happy_runtime_tests)
+    add_executable(happy_sdk_bridge_tests tests/sdk_bridge_tests.cpp)
+    target_link_libraries(happy_sdk_bridge_tests PRIVATE happy_core)
+    add_test(NAME happy_sdk_bridge_tests COMMAND happy_sdk_bridge_tests)
 endif()
