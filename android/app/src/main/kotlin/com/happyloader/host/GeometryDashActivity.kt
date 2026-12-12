@@ -40,6 +40,7 @@ class GeometryDashActivity : Activity() {
             verifyTarget(gameInfo)
             attachGameAssets(gameInfo)
             Cocos2dxHelper.init(this, this)
+            runCatching { System.loadLibrary("c++_shared") }
             loadGameLibrary(gameInfo, "c++_shared", optional = true)
             loadGameLibrary(gameInfo, "fmod")
             loadGameLibrary(gameInfo, "cocos2dcpp")
