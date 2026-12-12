@@ -8,7 +8,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.happyloader.host"
+        applicationId = "com.davilucca.happyloader"
         minSdk = 26
         targetSdk = 35
         versionCode = 1
