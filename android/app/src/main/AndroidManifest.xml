@@ -10,6 +10,9 @@
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity
+            android:name="com.happyloader.host.GeometryDashActivity"
+            android:exported="false" />
+        <activity
             android:name="com.happyloader.host.MainActivity"
             android:exported="true">
             <intent-filter>
