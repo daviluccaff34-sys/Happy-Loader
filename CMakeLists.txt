@@ -23,6 +23,7 @@ add_library(happy_core
     core/src/HappySdkBridge.cpp
     core/src/HappyModLoader.cpp
     core/src/HappyPackageExtractor.cpp
+    core/src/HappyNativeModule.cpp
     core/src/HappyManifest.cpp
     core/src/HappyPackageReader.cpp
 )
@@ -31,7 +32,7 @@ target_include_directories(happy_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/sdk/include
 )
 target_compile_features(happy_core PUBLIC cxx_std_17)
-target_link_libraries(happy_core PRIVATE miniz nlohmann_json::nlohmann_json)
+target_link_libraries(happy_core PRIVATE miniz nlohmann_json::nlohmann_json ${CMAKE_DL_LIBS})
 
 option(HAPPY_BUILD_TESTS "Build Happy-Loader Core tests" ON)
 if(HAPPY_BUILD_TESTS)
@@ -60,4 +61,14 @@ if(HAPPY_BUILD_TESTS)
     add_executable(happy_package_extractor_tests tests/package_extractor_tests.cpp)
     target_link_libraries(happy_package_extractor_tests PRIVATE happy_core miniz)
     add_test(NAME happy_package_extractor_tests COMMAND happy_package_extractor_tests)
+    if(UNIX OR ANDROID)
+        add_library(happy_native_test_mod SHARED tests/native_test_mod.cpp)
+        target_include_directories(happy_native_test_mod PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/sdk/include)
+        set_target_properties(happy_native_test_mod PROPERTIES PREFIX "" OUTPUT_NAME "happy_native_test_mod")
+        add_executable(happy_native_module_tests tests/native_module_tests.cpp)
+        target_link_libraries(happy_native_module_tests PRIVATE happy_core)
+        target_compile_definitions(happy_native_module_tests PRIVATE HAPPY_TEST_MODULE_PATH="$<TARGET_FILE:happy_native_test_mod>")
+        add_dependencies(happy_native_module_tests happy_native_test_mod)
+        add_test(NAME happy_native_module_tests COMMAND happy_native_module_tests)
+    endif()
 endif()
