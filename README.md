@@ -100,6 +100,12 @@ O SDK agora define `HappyEventApi` no ABI C, com funções para assinar eventos,
 
 **Limite desta etapa:** o contrato C ABI está definido, mas ainda falta o adaptador que conecta `HappyApi.events` ao barramento C++ do Core. Portanto, mods ainda não recebem eventos dentro do Geometry Dash. O carregamento e a execução de bibliotecas também não estão implementados.
 
+## Etapa 9 — Happy SDK Runtime Bridge
+
+O Core agora inclui `HappySdkBridge`, que fornece a tabela `HappyApi` e conecta `HappyEventApi` ao `HappyEventBus`. O teste `happy_sdk_bridge_tests` cobre assinatura, emissão, cancelamento e entradas inválidas. Guia: [docs/HAPPY_SDK_BRIDGE.md](docs/HAPPY_SDK_BRIDGE.md).
+
+**Limites:** o adaptador suporta uma instância ativa de runtime por processo. Ele ainda não carrega bibliotecas `.so`, abre pacotes `.happy`, chama `happy_mod_init()` automaticamente nem se integra ao Geometry Dash.
+
 ## Planejamento Android futuro
 
 - [ ] Criar o aplicativo Android do Happy-Loader.
