@@ -77,8 +77,9 @@ object BaseRobTopActivity {
     @JvmStatic fun loadingFinished() {}
     @JvmStatic fun getDeviceRefreshRate(): Float {
         val activity = me.get() ?: return 60f
-        return if (android.os.Build.VERSION.SDK_INT >= 30) activity.display?.refreshRate ?: 60f
-        else @Suppress("DEPRECATION") activity.windowManager.defaultDisplay.refreshRate
+        if (android.os.Build.VERSION.SDK_INT >= 30) return activity.display?.refreshRate ?: 60f
+        @Suppress("DEPRECATION")
+        return activity.windowManager.defaultDisplay.refreshRate
     }
     @JvmStatic fun setupEveryplay() {}
     @JvmStatic fun isEveryplaySupported() = false
