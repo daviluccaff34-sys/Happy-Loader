@@ -118,7 +118,7 @@ class GeometryDashActivity : Activity() {
                     }
                 }.getOrNull()
                 if (!id.isNullOrBlank() && getSharedPreferences("happy", MODE_PRIVATE)
-                        .getStringSet("enabled_mods", emptySet())?.contains(id) == true) {
+                        .getStringSet("enabled_mods", mutableSetOf())?.contains(id) == true) {
                     happyHost?.enableMod(id)
                 }
             }
