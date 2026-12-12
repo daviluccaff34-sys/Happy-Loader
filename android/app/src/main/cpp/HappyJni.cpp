@@ -4,8 +4,10 @@
 #include "happy/core/HappyRuntime.hpp"
 #include "happy/core/HappySdkBridge.hpp"
 
+#include <cstdint>
 #include <memory>
 #include <string>
+#include <utility>
 
 namespace {
 struct HostInstance {
