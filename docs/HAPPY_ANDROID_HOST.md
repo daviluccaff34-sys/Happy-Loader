@@ -1,59 +1,44 @@
 # Happy Android Host and Game Bootstrap
 
-## What this stage provides
+## Current Android game-host implementation
 
-The Android companion app and the game-side native bootstrap are separate
-components. Android does not permit one ordinary app to load a native library
-into another app's process. Therefore, installing Happy Loader by itself does
-not integrate it into Geometry Dash.
+The Android GeometryDashActivity is now an in-process game host, not an external launcher or placeholder screen.
 
-This stage adds `happy_game_bootstrap`, a native shared library exposing a
-small C ABI that must be loaded and called **inside the Geometry Dash process**
-by a game-side integration component. It owns the Happy Runtime, SDK event
-bridge, and native mod loader in the correct lifetime order.
+It is designed for the installed Play Store package:
 
-## Game-side C ABI
+- Package: com.robtopx.geometryjump
+- Android version name: 2.2.145
+- Android version code: 42
+- Geometry Dash target label: 2.2091
+- ABI: arm64-v8a
 
-Header: `sdk/include/happy/game_bootstrap.h`
+The Activity reads the installed package metadata, adds the game's APK/split assets to its AssetManager, loads the C++ runtime and the game's FMOD/Cocos native libraries, initializes the Cocos JNI bridge and creates an OpenGL ES 2 surface. The Happy native host is started in the same app process before the Cocos renderer begins its first frame. Installed .happy packages are loaded from the companion app's private package directory and enabled IDs are restored from preferences.
 
-The integration component running inside the game process must:
+Happy-owned Java bridge classes are under org.cocos2dx.lib, org.fmod, and com.customRobTop. They provide Android JNI entry points expected by the target game's native libraries; Happy does not use Geode as a runtime dependency.
 
-1. Package and load `libhappy_game_bootstrap.so` for ARM64.
-2. Call `happy_game_bootstrap_start` with ABI version 1, the detected game
-   version (for example `2.2091`), and a directory private to the game app.
-3. Call `happy_game_bootstrap_load_package` for each installed `.happy`.
-4. Call `happy_game_bootstrap_enable_mod` / `disable_mod` as requested.
-5. Forward game lifecycle notifications with `happy_game_bootstrap_emit_event`.
-6. Call `happy_game_bootstrap_stop` before unloading the library.
+## Native mod bootstrap
 
-A successful call to this API starts the Happy engine in the current process.
-It does not itself discover or hook Geometry Dash functions. Game-specific
-callbacks and hook points must be implemented by a separate integration layer
-for the exact game build.
+Header: sdk/include/happy/game_bootstrap.h
 
-## Important Android boundary
+The game-side bootstrap API exposes:
 
-The companion app's `filesDir` is private to the companion app. The game-side
-bootstrap must use storage private to the Geometry Dash package. The two apps
-cannot directly share either private directory. A future installer/import
-workflow must explicitly transfer `.happy` files through a user-approved
-shared-storage or document-provider flow.
+- happy_game_bootstrap_start
+- happy_game_bootstrap_stop
+- happy_game_bootstrap_load_package
+- happy_game_bootstrap_enable_mod
+- happy_game_bootstrap_disable_mod
+- happy_game_bootstrap_emit_event
 
-This repository does not yet contain a Geometry Dash APK patcher, a game
-Activity modification, game-function hooks, or a verified in-game integration.
-No code in this stage injects into another process or bypasses Android's app
-sandbox. It creates the real native entrypoint that a separately packaged
-game-side integration can call.
+The Android host currently uses the Happy JNI host, which owns the runtime, SDK bridge, and mod loader inside the Activity process. Package activation invokes each mod's happy_mod_init entry point; deactivation invokes happy_mod_shutdown.
 
-## Android host
+## Important verification boundary
 
-The Android project is in `android/`, targets API 35, requires Android 8.0
-(API 26) or newer, and currently configures ARM64 (`arm64-v8a`). The companion
-host stores its own extracted packages under its private `filesDir/happy-mods`.
+The Android CI can verify Kotlin compilation, native compilation, and host tests. It cannot prove that the proprietary Play Store game binary successfully starts on a specific device. A real device run is still required to validate Android linker namespace behavior, JNI symbol compatibility, FMOD startup, the game's data/save path, and actual rendering on Geometry Dash 2.2091.
+
+The Happy SDK currently provides package lifecycle and event callbacks. Game-specific gameplay hooks, object/render hooks, and a compatibility-tested hook API are not yet implemented. Therefore a mod can be loaded and initialized by Happy, but a mod requiring game hooks cannot be assumed to alter gameplay until those APIs exist.
+
+No code injects into a separate process or bypasses Android's app sandbox. The game is hosted in the Happy Activity's own process using the installed package's readable APK assets and native libraries.
 
 ## Build
 
-The root CMake project builds `happy_game_bootstrap` as a shared library and
-includes a host test for its C ABI. The Android Gradle project reuses that root
-CMake project. The first CMake configure downloads pinned miniz and
-nlohmann/json dependencies, so network access is required.
+The Android project is in android/, targets API 35, requires Android 8.0 (API 26) or newer, and currently configures ARM64 (arm64-v8a). The root CMake project builds happy_game_bootstrap as a shared library and includes a host test for its C ABI. The first CMake configure downloads pinned miniz and nlohmann/json dependencies, so network access is required.
