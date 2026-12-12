@@ -29,7 +29,7 @@ android {
     externalNativeBuild {
         cmake {
             // Reuses the repository's root CMake project and its happy_core target.
-            path = file("../../../CMakeLists.txt")
+            path = file("../../CMakeLists.txt")
             version = "3.22.1"
         }
     }
